@@ -1,0 +1,21 @@
+{
+  "name": "playwright_ui_automation_ts",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "report:html": "node scripts/ReportGenerator.js",
+    "test-with-report": "npm run test && npm run report:html"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^24.10.1",
+    "csv-parse": "^6.1.0",
+    "fs-extra": "^11.3.2"
+  }
+}
