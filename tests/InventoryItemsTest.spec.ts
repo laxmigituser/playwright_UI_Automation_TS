@@ -38,14 +38,16 @@ test('@regression @sanity Validate items displayed in inventory page', async ({ 
   expect(await inventoryPage.getItemCardCount()).toBe(6);
 
   //Db
-  const mysqlClient = createDbClient({
-    type: 'mysql',
-    host: 'localhost',
-    port: 3306,
-    user: 'root',
-    password: 'root',
-    database: 'demodb2'
-  })
+  const mysqlClient = createDbClient(
+    // {
+    // type: 'mysql',
+    // host: 'localhost',
+    // port: 3306,
+    // user: 'root',
+    // password: 'root',
+    // database: 'demodb2'
+  // }
+)
   const result = await mysqlClient.query('SELECT * FROM category_table');
   const rows = result.rows || result.rows[0] || result; // Adjust based on your DB client
   //type safety using interface
