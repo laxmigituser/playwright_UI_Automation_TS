@@ -2,73 +2,68 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * Backup script:
- * - Finds all test runs in test-output
- * - Renames index.html to Report-{timestamp}.html in place
+ * Report script:
+ * - Generates HTML report from latest test run
+ * - Keeps index.html for Jenkins compatibility
  */
 
-function getAllTestRuns() {
+function getLatestTestRun() {
   const base = path.resolve('test-output');
 
   if (!fs.existsSync(base)) {
     console.log('test-output folder not found.');
-    return [];
+    return null;
   }
 
-  const runs = [];
   const dates = fs.readdirSync(base)
     .filter(n => fs.statSync(path.join(base, n)).isDirectory())
     .sort();
 
-  for (const date of dates) {
-    const timesPath = path.join(base, date);
-    const times = fs.readdirSync(timesPath)
-      .filter(n => fs.statSync(path.join(timesPath, n)).isDirectory())
-      .sort();
+  if (dates.length === 0) return null;
 
-    for (const time of times) {
-      const runPath = path.join(base, date, time);
-      const indexHtmlPath = path.join(runPath, 'html-report', 'index.html');
+  const latestDate = dates[dates.length - 1];
+  const timesPath = path.join(base, latestDate);
+  const times = fs.readdirSync(timesPath)
+    .filter(n => fs.statSync(path.join(timesPath, n)).isDirectory())
+    .sort();
 
-      if (fs.existsSync(indexHtmlPath)) {
-        runs.push({
-          date,
-          time,
-          runPath,
-          indexHtmlPath
-        });
-      }
-    }
+  if (times.length === 0) return null;
+
+  const latestTime = times[times.length - 1];
+  const runPath = path.join(base, latestDate, latestTime);
+  const indexHtmlPath = path.join(runPath, 'html-report', 'index.html');
+
+  if (fs.existsSync(indexHtmlPath)) {
+    return { latestDate, latestTime, runPath, indexHtmlPath };
   }
 
-  return runs;
+  return null;
 }
 
-function renameIndexHtmlInPlace(runs) {
-  if (runs.length === 0) {
-    console.log('No test runs with index.html found.');
+function copyReportToRoot(run) {
+  if (!run) {
+    console.log('No test run found to copy.');
     process.exit(0);
   }
 
-  console.log(`\nRenaming index.html files in test-output:\n`);
+  const targetDir = path.resolve('playwright-report');
+  const targetPath = path.join(targetDir, 'index.html');
 
-  runs.forEach((run, index) => {
-    const safeTime = run.time.replace(/:/g, '-');
-    const reportName = `Report-${run.date}-${safeTime}.html`;
-    const reportPath = path.join(run.runPath, 'html-report', reportName);
+  // Ensure target directory exists
+  if (!fs.existsSync(targetDir)) {
+    fs.mkdirSync(targetDir, { recursive: true });
+  }
 
-    // Rename index.html to Report-{timestamp}.html in same location
-    fs.renameSync(run.indexHtmlPath, reportPath);
-    console.log(`  [${index + 1}/${runs.length}] Renamed: index.html → ${reportName}`);
-  });
-
-  console.log(`\n✓ All index.html files renamed in test-output\n`);
+  // Copy index.html to playwright-report/index.html
+  fs.copyFileSync(run.indexHtmlPath, targetPath);
+  console.log(`\n✓ Report copied to playwright-report/index.html`);
+  console.log(`  From: ${run.indexHtmlPath}\n`);
 }
 
 try {
-  const allRuns = getAllTestRuns();
-  renameIndexHtmlInPlace(allRuns);
+  const latestRun = getLatestTestRun();
+  copyReportToRoot(latestRun);
 } catch (error) {
-  console.error('Error during rename:', error.message);
+  console.error('Error generating report:', error.message);
   process.exit(1);
 }
