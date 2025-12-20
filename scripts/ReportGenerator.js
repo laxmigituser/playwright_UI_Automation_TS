@@ -53,7 +53,8 @@ function renameIndexHtmlInPlace(runs) {
   console.log(`\nRenaming index.html files in test-output:\n`);
 
   runs.forEach((run, index) => {
-    const reportName = `Report-${run.date}-${run.time}.html`;
+    const safeTime = run.time.replace(/:/g, '-');
+    const reportName = `Report-${run.date}-${safeTime}.html`;
     const reportPath = path.join(run.runPath, 'html-report', reportName);
 
     // Rename index.html to Report-{timestamp}.html in same location
