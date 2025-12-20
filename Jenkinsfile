@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    // Define triggers if needed - 9 AM every weekday
+    // triggers {
+    //     cron('TZ=Asia/Kolkata\n0 9 * * 1-5')
+    // }
+
     tools {
         nodejs 'Nodejs'   // Name configured in Jenkins → Global Tool Configuration
     }
