@@ -23,6 +23,12 @@ pipeline {
             }
         }
 
+        stage('Install Playwright Browsers') {
+            steps {
+                bat 'npx playwright install'
+            }
+        }
+
         stage('Run Playwright Tests') {
             steps {
                 bat 'npx playwright test'
@@ -35,7 +41,7 @@ pipeline {
         always {
             // Publish Playwright HTML report
             publishHTML(target: [
-                allowMissing: false,
+                allowMissing: true,
                 alwaysLinkToLastBuild: true,
                 keepAll: true,
                 reportDir: 'playwright-report',
