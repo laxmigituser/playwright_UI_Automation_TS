@@ -1,5 +1,9 @@
+import dotenv from 'dotenv';
+dotenv.config({ path: './config.env' }); // or .env, depending on your file name
+
 import { defineConfig, devices } from '@playwright/test';
 import path from 'path';
+
 
 // Generate timestamped folder for per-run backups
 const currdate = new Date().toISOString().split('T')[0];
@@ -20,8 +24,9 @@ export default defineConfig({
     timeout: 5000 //Maximum time expect() should wait for the condition to be met.
   },
   forbidOnly: !!process.env.CI, /* Fail the build on CI if you accidentally left test.only in the source code. */
-  retries: process.env.CI ? 3 : 2,/* Retry 3 times on CI else 2 times */
-  workers: 3, /* Opt out of parallel tests on CI. */
+  retries: process.env.CI ? 1 : 1,/* Retry 3 times on CI else 2 times */
+  //process.env.CI reads the data (true/false) from .env file present in root directory
+  workers: 3, /* number of threads for parallel tests . */
   reporter: [['html', { outputFolder: path.join(runFolder, 'html-report'), open: 'never' }]],
   outputDir: path.join(runFolder, 'playwright-results'),
   

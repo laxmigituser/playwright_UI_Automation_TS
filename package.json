@@ -4,6 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "test:smokesanity": "npx playwright test --grep \"@smoke|@sanity\" --grep-invert \"@regression\"",
+    "test:sanity": "npx playwright test --grep @sanity",
+    "test:smoke": "npx playwright test --grep @smoke",
+    "test:regression": "npx playwright test --grep @regression",
+    "test:regsmoke": "npx playwright test --grep \"@regression|@smoke\"",
+    "test:sanitysmoke": "npx playwright test --grep \"@sanity|@smoke\"",
     "test": "npx playwright test",
     "report:html": "node scripts/ReportGenerator.js",
     "test-with-report": "npm run test && npm run report:html"
@@ -15,7 +21,14 @@
     "@playwright/test": "^1.56.1",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.10.1",
+    "@types/pg": "^8.15.6",
     "csv-parse": "^6.1.0",
     "fs-extra": "^11.3.2"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "mongodb": "^7.0.0",
+    "mysql2": "^3.15.3",
+    "pg": "^8.16.3"
   }
 }
